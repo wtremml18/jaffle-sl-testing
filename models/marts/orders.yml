@@ -102,3 +102,30 @@ metrics:
     label: Order Total
     type_params:
       measure: order_total
+  - name: bookings
+    description: Count of orders, used for metric filter validations.
+    type: simple
+    label: Bookings
+    type_params:
+      measure: order_count
+  - name: active_locations_daily
+    description: Locations with more than 2 bookings in the same day.
+    type: simple
+    label: Active Locations Daily
+    type_params:
+      measure: locations_with_orders
+    filter: "{{ Metric('bookings', ['location', 'metric_time__day']) }} > 2"
+  - name: active_locations_monthly
+    description: Locations with more than 2 bookings in the same month.
+    type: simple
+    label: Active Locations Monthly
+    type_params:
+      measure: locations_with_orders
+    filter: "{{ Metric('bookings', ['location', 'metric_time__month']) }} > 2"
+  - name: active_locations_dual_filter
+    description: Locations with more than 2 day-grain bookings and more than 3 all-time bookings.
+    type: simple
+    label: Active Locations Dual Filter
+    type_params:
+      measure: locations_with_orders
+    filter: "{{ Metric('bookings', ['location', 'metric_time__day']) }} > 2 AND {{ Metric('bookings', ['location']) }} > 3"
